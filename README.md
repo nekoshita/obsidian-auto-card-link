@@ -13,6 +13,20 @@
 - Setting for enhancing default paste
 - Support for local images through internal links (`image: "[[image.png]]"`)
 
+# Site-specific metadata providers
+
+Most URLs are converted from the Open Graph metadata in their HTML. Some sites
+do not expose that metadata to non-browser clients, so Auto Card Link includes
+specialized providers for them:
+
+- **IMDb** title URLs, including localized paths such as `/de/title/...`, use
+  IMDb's public suggestion endpoint and Cinemeta for extended movie metadata.
+- **Kinopoisk** film and series URLs use Wikidata to resolve their IMDb ID and
+  then reuse the IMDb movie metadata provider. If no IMDb ID is available, the
+  Wikidata title, year, description, and image are used as a fallback.
+
+These providers are only called when converting a matching URL. They send the
+public movie or series ID to the services described above.
 
 # `cardlink` syntax
 The code block `cardlink` uses YAML syntax for displaying card-styled link.

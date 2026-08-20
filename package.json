@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "node esbuild.config.js",
     "build": "tsc -noEmit && node esbuild.config.js production",
+    "test": "node tests/run.js",
     "lint": "tsc --noEmit && eslint . --ext .ts",
     "fix": "eslint . --fix --ext .ts",
     "version": "node version-bump.js && git add manifest.json versions.json"
