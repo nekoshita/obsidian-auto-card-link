@@ -1,14 +1,19 @@
-import { Editor, Notice, requestUrl } from "obsidian";
+import { Editor, Notice } from "obsidian";
 
 import { LinkMetadata } from "src/interfaces";
 import { EditorExtensions } from "src/editor_enhancements";
-import { LinkMetadataParser } from "src/link_metadata_parser";
+import { LinkMetadataFetcher } from "src/metadata/link_metadata_fetcher";
 
 export class CodeBlockGenerator {
   editor: Editor;
+  private readonly metadataFetcher: LinkMetadataFetcher;
 
-  constructor(editor: Editor) {
+  constructor(
+    editor: Editor,
+    metadataFetcher: LinkMetadataFetcher = new LinkMetadataFetcher()
+  ) {
     this.editor = editor;
+    this.metadataFetcher = metadataFetcher;
   }
 
   async convertUrlToCodeBlock(url: string): Promise<void> {
@@ -21,7 +26,7 @@ export class CodeBlockGenerator {
     // Instantly paste so you don't wonder if paste is broken
     this.editor.replaceSelection(fetchingText);
 
-    const linkMetadata = await this.fetchLinkMetadata(url);
+    const linkMetadata = await this.metadataFetcher.fetch(url);
 
     const text = this.editor.getValue();
     const start = text.indexOf(fetchingText);
@@ -58,26 +63,6 @@ export class CodeBlockGenerator {
     if (linkMetadata.image) codeBlockTexts.push(`image: ${linkMetadata.image}`);
     codeBlockTexts.push("```\n");
     return codeBlockTexts.join("\n");
-  }
-
-  private async fetchLinkMetadata(
-    url: string
-  ): Promise<LinkMetadata | undefined> {
-    const res = await (async () => {
-      try {
-        return requestUrl({ url });
-      } catch (e) {
-        console.log(e);
-        return;
-      }
-    })();
-    if (!res || res.status != 200) {
-      console.log(`bad response. response status code was ${res?.status}`);
-      return;
-    }
-
-    const parser = new LinkMetadataParser(url, res.text);
-    return parser.parse();
   }
 
   private createBlockHash(): string {
